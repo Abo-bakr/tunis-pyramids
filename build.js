@@ -342,6 +342,14 @@ function build(exports) {
   const py = acc(L, '90100050', 'y');
   if (Math.abs(py) > 0.5) checks.push([`YTD expenses include <span class="tp-num">${n0(py)}</span> of prior-year adjustments (account 90100050).`,
     `تتضمن المصروفات منذ بداية العام <span class="tp-num">${n0(py)}</span> تسويات تخص سنوات سابقة (الحساب 90100050).`]);
+  // Months whose expenses equal revenue to the cent: GOP forced to zero, almost certainly by a balancing entry.
+  const zeroMonths = months.filter((m) => { const r = tot(m, 'Total Revenue', 'c'); return r > 0 && Math.abs(r - tot(m, 'Total Expenses', 'c')) < 1; });
+  if (zeroMonths.length) {
+    const listEn = zeroMonths.map((m) => `${lab(m).en} (<span class="tp-num">${n0(tot(m, 'Total Revenue', 'c'))}</span>; account 90100050 <span class="tp-num">${n0(acc(m, '90100050', 'c'))}</span>)`).join(', ');
+    const listAr = zeroMonths.map((m) => `${lab(m).ar} (<span class="tp-num">${n0(tot(m, 'Total Revenue', 'c'))}</span>؛ الحساب 90100050 <span class="tp-num">${n0(acc(m, '90100050', 'c'))}</span>)`).join('، ');
+    checks.push([`GOP is exactly zero in ${listEn}: total expenses equal revenue to the cent, so year-to-date GOP does not move in ${zeroMonths.length > 1 ? 'those months' : 'that month'}. This points to a balancing entry, most likely in “NON OP: Previous year A&amp;D” (90100050). Ask accounting for the journal entries and re-export; until then treat GOP for ${zeroMonths.length > 1 ? 'these months' : 'this month'}, and any quarter or year-to-date total that includes ${zeroMonths.length > 1 ? 'them' : 'it'}, as unreliable.`,
+      `الربح التشغيلي صفر تماماً في ${listAr}: إجمالي المصروفات يساوي الإيرادات حتى آخر قرش، لذا لا يتغير الربح منذ بداية العام في ${zeroMonths.length > 1 ? 'هذه الأشهر' : 'هذا الشهر'}. يشير ذلك إلى قيد موازنة، على الأرجح في حساب «تسويات سنوات سابقة» (90100050). اطلب من المحاسبة القيود اليومية وأعد التصدير؛ وحتى ذلك الحين اعتبر الربح التشغيلي لهذه الفترة، وأي إجمالي ربع سنوي أو منذ بداية العام يشملها، غير موثوق.`]);
+  }
   const issues = checks.length;
   if (byMonth[L].budgetEmpty) checks.push(['Budget and last-year columns in the export are empty, so there is no budget comparison.',
     'أعمدة الموازنة والعام السابق فارغة في التصدير، لذا لا توجد مقارنة بالموازنة.']);
